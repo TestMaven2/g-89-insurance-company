@@ -1,16 +1,16 @@
-import { CustomDecorator, SetMetadata } from '@nestjs/common';
+import { SetMetadata } from '@nestjs/common';
 import { UserRole } from '../../users/enums/user-role.enum';
 
 export const IS_PUBLIC_KEY: string = 'isPublic';
 
-export const Public: () => CustomDecorator = (): CustomDecorator =>
+export const Public = () =>
   SetMetadata(IS_PUBLIC_KEY, true);
 
 export const ROLES_KEY: string = 'roles';
 
-export const Roles: (...roles: UserRole[]) => CustomDecorator = (
+export const Roles = (
   ...roles: UserRole[]
-): CustomDecorator => SetMetadata(ROLES_KEY, roles);
+) => SetMetadata(ROLES_KEY, roles);
 
 // @Public()
 // method() {}

@@ -2,10 +2,16 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { User } from '../users/user.entity';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
+import { LoginRequestDto } from './dto/login-request.dto';
+import { TokenResponseDto } from './dto/token-response.dto';
+import { TokensService } from './tokens.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly tokensService: TokensService,
+  ) {}
 
   async getAuthenticatedUser(
     username: string,
@@ -18,9 +24,23 @@ export class AuthService {
     );
 
     if (!isPasswordCorrect) {
-      throw new UnauthorizedException('Incorrect password');
+      throw new UnauthorizedException();
     }
 
     return user;
+  }
+
+  async login(loginDto: LoginRequestDto): Promise<TokenResponseDto> {
+    const user = await this.getAuthenticatedUser(
+      loginDto.email,
+      loginDto.password,
+    );
+
+    const accessToken = this.tokensService.generateAccessToken(user.role);
+
+    const tokenDto = new TokenResponseDto();
+    tokenDto.accessToken = accessToken;
+
+    return tokenDto;
   }
 }

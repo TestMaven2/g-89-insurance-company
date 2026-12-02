@@ -2,12 +2,10 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { UserRole } from '../../users/enums/user-role.enum';
 import { ROLES_KEY } from '../types/auth.decorators';
-import { User } from '../../users/user.entity';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -22,13 +20,10 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    const request: any = context.switchToHttp().getRequest();
-    const user: User = request.user;
+    const request = context.switchToHttp().getRequest();
 
-    if (!user) {
-      throw new UnauthorizedException('Unauthorized');
-    }
+    const userRole = request.user.role;
 
-    return requiredRoles.includes(user.role);
+    return requiredRoles.includes(userRole);
   }
 }
