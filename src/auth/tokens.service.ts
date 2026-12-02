@@ -1,14 +1,16 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { UserRole } from '../users/enums/user-role.enum';
 import jwt from 'jsonwebtoken';
+import { UserRole } from '../users/enums/user-role.enum';
 
 @Injectable()
 export class TokensService {
   private readonly accessSecret: string;
+  private readonly refreshSecret: string;
 
   constructor(private readonly configService: ConfigService) {
     this.accessSecret = this.configService.getOrThrow('JWT_ACCESS_SECRET');
+    this.refreshSecret = this.configService.getOrThrow('JWT_REFRESH_SECRET');
   }
 
   generateAccessToken(userRole: UserRole): string {
@@ -17,27 +19,18 @@ export class TokensService {
     });
   }
 
-  getTokenFromCookies(cookies: string | undefined): string | null {
-    if (cookies === undefined) {
-      return null;
-    }
-
-    const cookiesList = cookies.split('; ');
-    for (const cookie of cookiesList) {
-      // access-token=87f6s87tfsaf67gsaf766tdafdgsaf76dstfsd
-      if (cookie.startsWith('access-token=')) {
-        return cookie.split('=', 2)[1];
-      }
-    }
-    return null;
+  generateRefreshToken(userRole: UserRole): string {
+    return jwt.sign({ role: userRole }, this.refreshSecret, {
+      expiresIn: '12h',
+    });
   }
 
   isUserRole(value: unknown): value is UserRole {
     return Object.values(UserRole).includes(value as UserRole);
   }
 
-  validateTokenAndGetRole(token: string): UserRole {
-    const payload = jwt.verify(token, this.accessSecret);
+  validateTokenAndGetRole(token: string, secret: string): UserRole {
+    const payload = jwt.verify(token, secret);
     if (
       payload !== null &&
       typeof payload === 'object' &&
@@ -47,5 +40,30 @@ export class TokensService {
       return payload.role;
     }
     throw new UnauthorizedException();
+  }
+
+  validateAccessTokenAndGetRole(accessToken: string): UserRole {
+    return this.validateTokenAndGetRole(accessToken, this.accessSecret);
+  }
+
+  validateRefreshTokenAndGetRole(refreshToken: string): UserRole {
+    return this.validateTokenAndGetRole(refreshToken, this.refreshSecret);
+  }
+
+  getTokenFromCookies(
+    cookies: string | undefined,
+    tokenTitle: string,
+  ): string | null {
+    if (cookies === undefined) {
+      return null;
+    }
+
+    const cookiesList: string[] = cookies.split('; ');
+    for (const cookie of cookiesList) {
+      if (cookie.startsWith(`${tokenTitle}=`)) {
+        return cookie.split('=', 2)[1];
+      }
+    }
+    return null;
   }
 }

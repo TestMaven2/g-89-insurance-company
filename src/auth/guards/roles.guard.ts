@@ -9,7 +9,9 @@ import { ROLES_KEY } from '../types/auth.decorators';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(
+    private readonly reflector: Reflector,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles: UserRole[] = this.reflector.getAllAndOverride<

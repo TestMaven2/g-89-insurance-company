@@ -1,7 +1,8 @@
 import {
   CanActivate,
   ExecutionContext,
-  Injectable, UnauthorizedException,
+  Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../types/auth.decorators';
@@ -15,7 +16,7 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(
+    const isPublic: boolean = this.reflector.getAllAndOverride<boolean>(
       IS_PUBLIC_KEY,
       [context.getHandler(), context.getClass()],
     );
@@ -27,6 +28,7 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const accessToken = this.tokensService.getTokenFromCookies(
       request.headers.cookie,
+      'access-token',
     );
 
     if (!accessToken) {
@@ -34,7 +36,7 @@ export class AuthGuard implements CanActivate {
     }
 
     const userRole =
-      this.tokensService.validateTokenAndGetRole(accessToken);
+      this.tokensService.validateAccessTokenAndGetRole(accessToken);
     request.user = { role: userRole };
     return true;
   }
