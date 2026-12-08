@@ -11,6 +11,8 @@ import { ConfigModule } from '@nestjs/config';
 import { EmailModule } from './email/email.module';
 import { TokensModule } from './tokens/tokens.module';
 import { AiModule } from './ai/ai.module';
+import { VectorStorageModule } from './vector-storage/vector-storage.module';
+import { IngestionModule } from './ingestion/ingestion.module';
 
 @Module({
   imports: [
@@ -21,6 +23,8 @@ import { AiModule } from './ai/ai.module';
     EmailModule,
     TokensModule,
     AiModule,
+    VectorStorageModule,
+    IngestionModule,
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',
